@@ -13,6 +13,19 @@ export const DEPARTMENTS = [
   'Prasuti and Stri Roga (Gynaecology)', 'Kaumarbhritya (Paediatrics)', 'Cardiology', 'Orthopaedics', 'Dermatology',
 ];
 
+// All 28 Indian states + 8 UTs for state-based queue routing (patient → doctor matching)
+export const INDIAN_STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
+  'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
+  'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
+  'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+  // Union Territories
+  'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry',
+];
+
 // Canonical URL paths for every route in the app (functions build parameterized URLs)
 export const ROUTES = {
   home: '/',

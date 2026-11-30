@@ -10,7 +10,7 @@ import Input from '@/components/ui/Input'; // Form input primitive
 import Select from '@/components/ui/Select'; // Gender dropdown
 import { useToast } from '@/components/ui/Toast'; // Confirmation toast
 import useAuth from '@/hooks/useAuth'; // AuthContext `register` action
-import { ROUTES } from '@/utils/constants'; // Canonical routes
+import { ROUTES, INDIAN_STATES } from '@/utils/constants'; // Canonical routes + state list
 import { formatAbha } from '@/utils/helpers'; // Auto-formats 14-digit ABHA ID with hyphens
 import { validateRegister } from '@/utils/validation'; // Client-side field checks
 
@@ -18,7 +18,7 @@ export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const [values, setValues] = useState({ name: '', phone: '', dob: '', gender: '', abha: '', password: '', confirm: '' });
+  const [values, setValues] = useState({ name: '', phone: '', dob: '', gender: '', state: '', abha: '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -56,6 +56,16 @@ export default function Register() {
       <div className="grid-2">
         <Select label="Gender" placeholder="Select" value={values.gender} onChange={set('gender')} error={errors.gender}
           options={[{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }, { value: 'other', label: 'Other' }]} />
+        <Select
+          label="State / UT"
+          placeholder="Select your state"
+          value={values.state}
+          onChange={set('state')}
+          error={errors.state}
+          options={INDIAN_STATES.map((s) => ({ value: s, label: s }))}
+        />
+      </div>
+      <div className="grid-2">
         <Input label="ABHA ID (optional)" inputMode="numeric" placeholder="00-0000-0000-0000" value={values.abha}
           onChange={(e) => setValues((v) => ({ ...v, abha: formatAbha(e.target.value) }))} error={errors.abha} />
       </div>

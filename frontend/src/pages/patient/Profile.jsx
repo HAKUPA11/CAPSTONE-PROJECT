@@ -12,7 +12,7 @@ import Select from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import useAuth from '@/hooks/useAuth'; // Current user, updateUser, consent, saveConsent
 import { useLanguage } from '@/context/LanguageContext'; // Translations
-import { ROUTES } from '@/utils/constants';
+import { ROUTES, INDIAN_STATES } from '@/utils/constants';
 import { formatAbha } from '@/utils/helpers'; // Formats 14-digit ABHA ID
 import { validateProfile } from '@/utils/validation'; // Phone, ABHA, and name checks
 
@@ -25,7 +25,8 @@ export default function Profile() {
   const toast = useToast();
   // Seed editable form fields from current authenticated user
   const [values, setValues] = useState({
-    name: user.name, phone: user.phone, dob: user.dob ?? '', gender: user.gender ?? '', abha: user.abha ?? '',
+    name: user.name, phone: user.phone, dob: user.dob ?? '', gender: user.gender ?? '',
+    state: user.state ?? '', abha: user.abha ?? '',
     bloodGroup: user.bloodGroup ?? '', address: user.address ?? '', emergencyPhone: user.emergencyPhone ?? '',
   });
   const [errors, setErrors] = useState({});
@@ -65,7 +66,16 @@ export default function Profile() {
           <Input label="ABHA ID" inputMode="numeric" placeholder="00-0000-0000-0000" value={values.abha}
             onChange={(e) => setValues((v) => ({ ...v, abha: formatAbha(e.target.value) }))} error={errors.abha} />
           <Input label="Address" value={values.address} onChange={set('address')} />
-          <Input label="Emergency contact number" inputMode="numeric" maxLength={10} value={values.emergencyPhone} onChange={set('emergencyPhone')} error={errors.emergencyPhone} />
+          <div className="grid-2">
+            <Select
+              label="State / UT"
+              placeholder="Select your state"
+              value={values.state}
+              onChange={set('state')}
+              options={INDIAN_STATES.map((s) => ({ value: s, label: s }))}
+            />
+            <Input label="Emergency contact number" inputMode="numeric" maxLength={10} value={values.emergencyPhone} onChange={set('emergencyPhone')} error={errors.emergencyPhone} />
+          </div>
           <div className="row"><Button type="submit" loading={saving}>Save details</Button></div>
         </form>
       </Card>
