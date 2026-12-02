@@ -7,14 +7,16 @@ import { Outlet } from 'react-router-dom'; // Renders active child admin route
 import { ShieldCheck, Stethoscope, UserPlus } from 'lucide-react'; // Sidebar icons
 import Navbar from '@/components/common/Navbar'; // App topbar with preferences, avatar, and logout
 import Sidebar from '@/components/common/Sidebar'; // Responsive left navigation drawer
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { ROUTES } from '@/utils/constants'; // Canonical admin URLs
 
 export default function AdminLayout() {
   const [open, setOpen] = useState(false); // Mobile drawer toggle
+  const { t } = useLanguage();
   // Admin navigation links shown in the sidebar
   const items = [
-    { to: ROUTES.admin.dashboard, icon: Stethoscope, label: 'Doctors' },
-    { to: ROUTES.admin.registerDoctor, icon: UserPlus, label: 'Register a doctor' },
+    { to: ROUTES.admin.dashboard, icon: Stethoscope, label: t('admin.navDoctors') },
+    { to: ROUTES.admin.registerDoctor, icon: UserPlus, label: t('admin.navRegister') },
   ];
   return (
     <div className="app-shell">
@@ -24,7 +26,7 @@ export default function AdminLayout() {
         {/* Role-specific sidebar with admin notice footer */}
         <Sidebar
           items={items} open={open} onClose={() => setOpen(false)} label="Admin navigation"
-          footer={<div className="doctor-card"><strong><ShieldCheck size={14} aria-hidden="true" /> Administrator</strong><span>Only admins can create doctor accounts.</span></div>}
+          footer={<div className="doctor-card"><strong><ShieldCheck size={14} aria-hidden="true" /> {t('admin.roleTitle')}</strong><span>{t('admin.roleNote')}</span></div>}
         />
         {/* Main content area targeted by the accessibility skip link */}
         <main id="main" className="app-main"><Outlet /></main>

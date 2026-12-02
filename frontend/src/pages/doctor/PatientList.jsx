@@ -12,18 +12,24 @@ import Loader from '@/components/common/Loader';
 import DataTable from '@/components/features/DataTable';
 import { PriorityBadge } from '@/components/features/PatientCard';
 import useQueue from '@/hooks/useQueue'; // Live queue data
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { ROUTES } from '@/utils/constants'; // Patient details URL helper
 import { formatDateTime } from '@/utils/helpers'; // Arrival timestamp formatter
 
-// Human-readable labels for visit status filter & table column
-const STATUS_LABEL = { waiting: 'Waiting', 'in-consultation': 'In consultation', completed: 'Completed' };
-
 export default function PatientList() {
   const { queue, loading, error } = useQueue();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [q, setQ] = useState(''); // Search query string
   const [priority, setPriority] = useState(''); // Priority filter ('emergency' | 'high' | 'routine' | '')
   const [status, setStatus] = useState(''); // Status filter
+
+  // Localized labels for visit status filter & table column
+  const statusLabels = {
+    waiting: t('doctor.status.waiting'),
+    'in-consultation': t('doctor.status.in-consultation'),
+    completed: t('doctor.status.completed'),
+  };
 
   // Recompute filtered patient rows when queue or any filter control changes
   const rows = useMemo(() => {
@@ -33,33 +39,37 @@ export default function PatientList() {
       (!priority || r.priority === priority) && (!status || r.status === status));
   }, [queue, q, priority, status]);
 
-  if (loading) return <Loader label="Loading patients…" />;
+  if (loading) return <Loader label={t('doctor.loadingPatients')} />;
   if (error) return <div className="alert alert-danger">{error}</div>;
 
   return (
     <div className="stack-lg">
-      <h1 className="h-xl">All patients</h1>
+      <h1 className="h-xl">{t('doctor.navPatients')}</h1>
       <Card>
         {/* Filter bar: search box + priority & status dropdowns */}
         <div className="filters">
-          <Input label="Search" icon={Search} placeholder="Name, token, ABHA ID or complaint" value={q} onChange={(e) => setQ(e.target.value)} />
-          <Select label="Priority" placeholder="All" value={priority} onChange={(e) => setPriority(e.target.value)}
-            options={[{ value: 'emergency', label: 'Emergency' }, { value: 'high', label: 'High' }, { value: 'routine', label: 'Routine' }]} />
-          <Select label="Status" placeholder="All" value={status} onChange={(e) => setStatus(e.target.value)}
-            options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))} />
+          <Input label={t('common.search')} icon={Search} placeholder={t('doctor.searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <Select label={t('doctor.colPriority')} placeholder={t('common.all')} value={priority} onChange={(e) => setPriority(e.target.value)}
+            options={[
+              { value: 'emergency', label: t('doctor.priority.emergency') },
+              { value: 'high', label: t('doctor.priority.high') },
+              { value: 'routine', label: t('doctor.priority.routine') },
+            ]} />
+          <Select label={t('admin.colStatus')} placeholder={t('common.all')} value={status} onChange={(e) => setStatus(e.target.value)}
+            options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))} />
         </div>
         {/* Filtered patient table */}
         <DataTable
           rows={rows}
           onRowClick={(r) => navigate(ROUTES.doctor.patient(r.id))}
-          empty="No patients match these filters."
+          empty={t('doctor.noMatch')}
           columns={[
-            { key: 'token', header: 'Token', render: (r) => <strong>{r.token}</strong> },
-            { key: 'name', header: 'Patient', render: (r) => <>{r.name}<span className="muted block">{r.abha || 'No ABHA ID'}</span></> },
-            { key: 'dept', header: 'Department', render: (r) => r.department },
-            { key: 'priority', header: 'Priority', render: (r) => <PriorityBadge priority={r.priority} /> },
-            { key: 'status', header: 'Status', render: (r) => STATUS_LABEL[r.status] },
-            { key: 'arrived', header: 'Arrived', render: (r) => formatDateTime(r.createdAt) },
+            { key: 'token', header: t('doctor.colToken'), render: (r) => <strong>{r.token}</strong> },
+            { key: 'name', header: t('doctor.colPatient'), render: (r) => <>{r.name}<span className="muted block">{r.abha || t('doctor.noAbha')}</span></> },
+            { key: 'dept', header: t('admin.colDept'), render: (r) => r.department },
+            { key: 'priority', header: t('doctor.colPriority'), render: (r) => <PriorityBadge priority={r.priority} /> },
+            { key: 'status', header: t('admin.colStatus'), render: (r) => statusLabels[r.status] ?? r.status },
+            { key: 'arrived', header: t('doctor.colArrived'), render: (r) => formatDateTime(r.createdAt) },
           ]}
         />
       </Card>

@@ -16,21 +16,15 @@ import EditableSummary from '@/components/features/EditableSummary';
 import RedFlagAlert from '@/components/features/RedFlagAlert';
 import SummaryViewer from '@/components/features/SummaryViewer';
 import useApi from '@/hooks/useApi';
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { getPatient, saveConsultation } from '@/services/doctorService'; // Persistence API
 import { ROUTES } from '@/utils/constants';
-
-// Mandatory verification items the doctor must confirm before completing & sharing
-const CHECKLIST = [
-  'Chief complaint and duration confirmed with the patient',
-  'Medicines and allergies verified',
-  'Out-of-range results reviewed',
-  'Red flags reviewed (if any)',
-];
 
 export default function Consultation() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const { t } = useLanguage();
   const { data: p, loading, error, run, setData } = useApi(getPatient);
   const [editing, setEditing] = useState(false); // Toggles summary edit mode
   const [checked, setChecked] = useState([]); // Checked verification indices
@@ -39,13 +33,21 @@ export default function Consultation() {
   const [saving, setSaving] = useState(false); // Save/complete spinner state
   const [confirmOpen, setConfirmOpen] = useState(false); // Share confirmation modal
 
+  // Mandatory verification items the doctor must confirm before completing & sharing
+  const checklist = [
+    t('doctor.check1'),
+    t('doctor.check2'),
+    t('doctor.check3'),
+    t('doctor.check4'),
+  ];
+
   // Fetch patient data and prefill any previously saved draft notes/diagnosis
   useEffect(() => {
     run(id).then((rec) => { setNotes(rec.notes ?? ''); setDiagnosis(rec.diagnosis ?? ''); }).catch(() => {});
   }, [run, id]);
 
-  if (loading) return <Loader label="Opening consultation…" />;
-  if (error) return <div className="stack"><div className="alert alert-danger">{error}</div><Link to={ROUTES.doctor.dashboard} className="link">Back to queue</Link></div>;
+  if (loading) return <Loader label={t('doctor.openingConsult')} />;
+  if (error) return <div className="stack"><div className="alert alert-danger">{error}</div><Link to={ROUTES.doctor.dashboard} className="link">{t('doctor.backToQueue')}</Link></div>;
   if (!p) return null;
 
   const done = p.status === 'completed'; // Locks editing once consultation is finalized
@@ -60,27 +62,27 @@ export default function Consultation() {
   // Finalize consultation, mark completed, and return to the OPD queue
   const complete = async () => {
     // saves the doctor-approved summary, pushes it to the HIS and ABHA record, and closes the visit
-    const ok = await save({ status: 'completed', notes, diagnosis, pushed: true }, 'Consultation saved and shared with the hospital record and ABHA.');
+    const ok = await save({ status: 'completed', notes, diagnosis, pushed: true }, t('doctor.consultShared'));
     setConfirmOpen(false);
     if (ok) navigate(ROUTES.doctor.dashboard);
   };
 
   return (
     <div className="stack-lg">
-      <Link to={ROUTES.doctor.patient(p.id)} className="back-link"><ArrowLeft size={16} aria-hidden="true" /> Patient details</Link>
+      <Link to={ROUTES.doctor.patient(p.id)} className="back-link"><ArrowLeft size={16} aria-hidden="true" /> {t('doctor.patientDetails')}</Link>
       <header>
-        <h1 className="h-xl">Consultation: {p.name}</h1>
-        <p className="muted">{p.age} yrs · {p.gender} · Token {p.token}</p>
+        <h1 className="h-xl">{t('doctor.consultTitle', { name: p.name })}</h1>
+        <p className="muted">{p.age} {t('common.years')} · {p.gender} · {t('doctor.colToken')} {p.token}</p>
       </header>
       <RedFlagAlert flags={p.redFlags} />
 
       <div className="two-col">
         {/* Left column: editable/viewable patient history summary */}
-        <Card title="Confirm the history" action={!editing && !done && <Button variant="outline" size="sm" icon={Pencil} onClick={() => setEditing(true)}>Edit</Button>}>
+        <Card title={t('doctor.confirmHistory')} action={!editing && !done && <Button variant="outline" size="sm" icon={Pencil} onClick={() => setEditing(true)}>{t('common.edit')}</Button>}>
           {editing ? (
             <EditableSummary
-              summary={p.summary} saving={saving} onCancel={() => setEditing(false)} saveLabel="Save summary"
-              onSave={async (draft) => { if (await save({ summary: { ...p.summary, ...draft } }, 'Summary updated.')) setEditing(false); }}
+              summary={p.summary} saving={saving} onCancel={() => setEditing(false)} saveLabel={t('doctor.saveSummary')}
+              onSave={async (draft) => { if (await save({ summary: { ...p.summary, ...draft } }, t('doctor.summaryUpdated'))) setEditing(false); }}
             />
           ) : (
             <SummaryViewer summary={{ ...p.summary, interactions: p.interactions, abnormalLabs: p.abnormalLabs }} showFlags={false} />
@@ -89,38 +91,38 @@ export default function Consultation() {
 
         {/* Right column: clinical sign-off checklist + diagnosis/notes form */}
         <div className="stack-lg">
-          <Card title="Before you continue">
+          <Card title={t('doctor.beforeContinue')}>
             <div className="consent-list">
-              {CHECKLIST.map((c, i) => (
-                <button key={c} type="button" role="checkbox" aria-checked={checked.includes(i)} className={`consent-item consent-sm ${checked.includes(i) ? 'is-on' : ''}`} onClick={() => toggle(i)}>
+              {checklist.map((c, i) => (
+                <button key={i} type="button" role="checkbox" aria-checked={checked.includes(i)} className={`consent-item consent-sm ${checked.includes(i) ? 'is-on' : ''}`} onClick={() => toggle(i)}>
                   <span className="consent-box" aria-hidden="true">{checked.includes(i) && <CheckCheck size={16} />}</span>
                   <span>{c}</span>
                 </button>
               ))}
             </div>
           </Card>
-          <Card title="Your notes">
+          <Card title={t('doctor.yourNotes')}>
             <div className="stack">
-              <Input label="Diagnosis" value={diagnosis} disabled={done} onChange={(e) => setDiagnosis(e.target.value)} />
-              <Input as="textarea" rows={5} label="Examination, advice and prescription notes" value={notes} disabled={done} onChange={(e) => setNotes(e.target.value)} />
+              <Input label={t('doctor.diagnosis')} value={diagnosis} disabled={done} onChange={(e) => setDiagnosis(e.target.value)} />
+              <Input as="textarea" rows={5} label={t('doctor.notesLabel')} value={notes} disabled={done} onChange={(e) => setNotes(e.target.value)} />
               {!done && (
                 <div className="row">
-                  <Button variant="outline" loading={saving} onClick={() => save({ notes, diagnosis }, 'Draft saved.')}>Save draft</Button>
-                  <Button icon={CloudUpload} onClick={() => setConfirmOpen(true)} disabled={checked.length < CHECKLIST.length || editing}>Save and share</Button>
+                  <Button variant="outline" loading={saving} onClick={() => save({ notes, diagnosis }, t('doctor.draftSaved'))}>{t('doctor.saveDraft')}</Button>
+                  <Button icon={CloudUpload} onClick={() => setConfirmOpen(true)} disabled={checked.length < checklist.length || editing}>{t('doctor.saveAndShare')}</Button>
                 </div>
               )}
-              {done && <div className="alert alert-ok">Completed and shared. Nothing more to do for this patient.</div>}
-              {!done && checked.length < CHECKLIST.length && <p className="field-hint">Tick every item above to enable sharing.</p>}
+              {done && <div className="alert alert-ok">{t('doctor.consultDone')}</div>}
+              {!done && checked.length < checklist.length && <p className="field-hint">{t('doctor.tickAllHint')}</p>}
             </div>
           </Card>
         </div>
       </div>
 
       {/* Confirmation dialog before pushing record to HIS & ABHA */}
-      <Modal open={confirmOpen} title="Share this consultation?" onClose={() => setConfirmOpen(false)}
-        footer={<><Button variant="outline" onClick={() => setConfirmOpen(false)}>Cancel</Button><Button loading={saving} onClick={complete}>Confirm and share</Button></>}>
-        <p>The confirmed history and your notes will be pushed to the hospital information system and linked to {p.name}’s ABHA record{p.abha ? ` (${p.abha})` : ''}.</p>
-        {!p.abha && <div className="alert alert-warn">This patient has no ABHA ID linked. The record will stay in the hospital system only.</div>}
+      <Modal open={confirmOpen} title={t('doctor.shareModalTitle')} onClose={() => setConfirmOpen(false)}
+        footer={<><Button variant="outline" onClick={() => setConfirmOpen(false)}>{t('common.cancel')}</Button><Button loading={saving} onClick={complete}>{t('doctor.confirmAndShare')}</Button></>}>
+        <p>{t('doctor.shareModalBody', { name: p.name, abha: p.abha ? ` (${p.abha})` : '' })}</p>
+        {!p.abha && <div className="alert alert-warn">{t('doctor.noAbhaWarn')}</div>}
       </Modal>
     </div>
   );

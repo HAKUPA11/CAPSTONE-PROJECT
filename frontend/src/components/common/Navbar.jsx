@@ -30,19 +30,19 @@ export function Logo({ to = ROUTES.home, light = false }) {
 export function PreferencesMenu() {
   const [open, setOpen] = useState(false); // Dropdown visibility
   const { theme, toggleTheme, largeText, toggleLargeText, contrast, toggleContrast } = useTheme();
-  const { lang, setLang, languages } = useLanguage();
+  const { lang, setLang, languages, t } = useLanguage();
   return (
     <div className="prefs">
       <button type="button" className="btn btn-ghost btn-sm" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
-        <Settings2 size={18} aria-hidden="true" /> <span className="hide-sm">Display and language</span>
+        <Settings2 size={18} aria-hidden="true" /> <span className="hide-sm">{t('prefs.button')}</span>
       </button>
       {open && (
         <>
           {/* Transparent click-away overlay to close the dropdown */}
-          <button type="button" className="scrim scrim-clear" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <div className="prefs-panel" role="group" aria-label="Display and language">
+          <button type="button" className="scrim scrim-clear" aria-label={t('common.close')} onClick={() => setOpen(false)} />
+          <div className="prefs-panel" role="group" aria-label={t('prefs.button')}>
             {/* Language segmented control */}
-            <p className="prefs-title">Language</p>
+            <p className="prefs-title">{t('prefs.language')}</p>
             <div className="seg">
               {languages.map((l) => (
                 <button key={l.code} type="button" className={`seg-btn ${lang === l.code ? 'is-on' : ''}`} onClick={() => setLang(l.code)} aria-pressed={lang === l.code}>
@@ -51,15 +51,15 @@ export function PreferencesMenu() {
               ))}
             </div>
             {/* Accessibility & theme switches */}
-            <p className="prefs-title">Display</p>
+            <p className="prefs-title">{t('prefs.display')}</p>
             <button type="button" className="pref-row" onClick={toggleTheme}>
-              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />} {theme === 'light' ? 'Dark mode' : 'Light mode'}
+              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />} {theme === 'light' ? t('prefs.darkMode') : t('prefs.lightMode')}
             </button>
             <button type="button" className="pref-row" onClick={toggleLargeText} aria-pressed={largeText}>
-              <Type size={18} /> Larger text <span className={`switch ${largeText ? 'is-on' : ''}`} aria-hidden="true" />
+              <Type size={18} /> {t('prefs.largeText')} <span className={`switch ${largeText ? 'is-on' : ''}`} aria-hidden="true" />
             </button>
             <button type="button" className="pref-row" onClick={toggleContrast} aria-pressed={contrast}>
-              <Contrast size={18} /> High contrast <span className={`switch ${contrast ? 'is-on' : ''}`} aria-hidden="true" />
+              <Contrast size={18} /> {t('prefs.highContrast')} <span className={`switch ${contrast ? 'is-on' : ''}`} aria-hidden="true" />
             </button>
           </div>
         </>
@@ -71,6 +71,7 @@ export function PreferencesMenu() {
 // ---- Reusable signed-in user avatar chip + Log out button ----
 export function AccountActions() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   if (!user) return null; // Render nothing for unauthenticated visitors
   const handleLogout = () => { logout(); navigate(ROUTES.home); };
@@ -80,8 +81,8 @@ export function AccountActions() {
         <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
         <span className="hide-sm">{user.name}</span>
       </div>
-      <Button variant="ghost" size="sm" icon={LogOut} onClick={handleLogout} aria-label="Log out">
-        <span className="hide-sm">Log out</span>
+      <Button variant="ghost" size="sm" icon={LogOut} onClick={handleLogout} aria-label={t('common.logout')}>
+        <span className="hide-sm">{t('common.logout')}</span>
       </Button>
     </>
   );
@@ -90,6 +91,7 @@ export function AccountActions() {
 // ---- Main header bar (`app` inside portals, `public` on landing/about pages) ----
 export default function Navbar({ variant = 'public', onMenuClick }) {
   const { user, consent } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false); // Mobile public nav drawer state
 
@@ -109,16 +111,16 @@ export default function Navbar({ variant = 'public', onMenuClick }) {
 
   // ---- Public marketing header ----
   const links = [
-    { to: ROUTES.home, label: 'Home', end: true },
-    { to: ROUTES.about, label: 'About' },
+    { to: ROUTES.home, label: t('nav.home'), end: true },
+    { to: ROUTES.about, label: t('nav.about') },
   ];
   return (
     <header className="site-header">
       {/* Top government/emergency utility strip */}
       <div className="utility-bar">
         <div className="wrap utility-inner">
-          <span>All India Institute of Ayurveda · Ministry of Ayush</span>
-          <a href={`tel:${EMERGENCY_NUMBER}`} className="utility-call"><Phone size={14} aria-hidden="true" /> Emergency {EMERGENCY_NUMBER}</a>
+          <span>{t('nav.org')}</span>
+          <a href={`tel:${EMERGENCY_NUMBER}`} className="utility-call"><Phone size={14} aria-hidden="true" /> {t('nav.emergency')} {EMERGENCY_NUMBER}</a>
         </div>
       </div>
       <div className="wrap nav-inner">
@@ -128,21 +130,21 @@ export default function Navbar({ variant = 'public', onMenuClick }) {
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`} onClick={() => setOpen(false)}>{l.label}</NavLink>
           ))}
-          <Link to={`${ROUTES.home}#how`} className="nav-link" onClick={() => setOpen(false)}>How it works</Link>
-          <Link to={`${ROUTES.home}#features`} className="nav-link" onClick={() => setOpen(false)}>Features</Link>
+          <Link to={`${ROUTES.home}#how`} className="nav-link" onClick={() => setOpen(false)}>{t('nav.howItWorks')}</Link>
+          <Link to={`${ROUTES.home}#features`} className="nav-link" onClick={() => setOpen(false)}>{t('nav.features')}</Link>
         </nav>
         {/* Right-hand controls: preferences + either dashboard/account actions or login/register */}
         <div className="nav-actions">
           <PreferencesMenu />
           {user ? (
             <>
-              <Button size="sm" onClick={() => navigate(homeFor(user, consent))}>{user.role === ROLES.ADMIN ? 'Admin dashboard' : user.role === ROLES.DOCTOR ? 'Doctor dashboard' : 'My visit'}</Button>
+              <Button size="sm" onClick={() => navigate(homeFor(user, consent))}>{user.role === ROLES.ADMIN ? t('nav.adminDash') : user.role === ROLES.DOCTOR ? t('nav.doctorDash') : t('nav.myVisit')}</Button>
               <AccountActions />
             </>
           ) : (
             <>
-              <Link to={ROUTES.login} className="btn btn-outline btn-sm">Log in</Link>
-              <Link to={ROUTES.register} className="btn btn-primary btn-sm hide-sm">Register</Link>
+              <Link to={ROUTES.login} className="btn btn-outline btn-sm">{t('nav.login')}</Link>
+              <Link to={ROUTES.register} className="btn btn-primary btn-sm hide-sm">{t('nav.register')}</Link>
             </>
           )}
           <button type="button" className="icon-btn nav-toggle" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu" aria-expanded={open}>

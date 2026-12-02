@@ -8,11 +8,13 @@ import { Link, Outlet } from 'react-router-dom'; // Back-to-home link and child 
 import { Mic, ScanText, ShieldCheck } from 'lucide-react'; // Feature highlights on the brand panel
 import { AccountActions, Logo, PreferencesMenu } from '@/components/common/Navbar'; // Shared header controls
 import useAuth from '@/hooks/useAuth'; // Current user & consent state for logo routing
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { homeFor } from '@/context/AuthContext'; // Resolves role-appropriate home route
 
 /** Split brand panel + form (login/register) or a centred card (language/consent). */
 export default function AuthLayout({ centered = false }) {
   const { user, consent } = useAuth(); // Used in centered onboarding so logo keeps unconsented patients in onboarding
+  const { t } = useLanguage();
 
   // ---- Centered onboarding layout (Language & Consent) ----
   if (centered) {
@@ -38,19 +40,19 @@ export default function AuthLayout({ centered = false }) {
       <aside className="auth-brand">
         <Logo light />
         <div>
-          <h1 className="h-xl">Your doctor should hear your story before the first question.</h1>
+          <h1 className="h-xl">{t('auth.brandTitle')}</h1>
           <ul className="auth-points">
-            <li><Mic size={20} aria-hidden="true" /> Speak in Hindi, Punjabi or English, or just tap.</li>
-            <li><ScanText size={20} aria-hidden="true" /> Old prescriptions and reports are read for you.</li>
-            <li><ShieldCheck size={20} aria-hidden="true" /> You choose what is shared, and can change it later.</li>
+            <li><Mic size={20} aria-hidden="true" /> {t('auth.point1')}</li>
+            <li><ScanText size={20} aria-hidden="true" /> {t('auth.point2')}</li>
+            <li><ShieldCheck size={20} aria-hidden="true" /> {t('auth.point3')}</li>
           </ul>
         </div>
-        <p className="auth-foot">All India Institute of Ayurveda · Ministry of Ayush</p>
+        <p className="auth-foot">{t('nav.org')}</p>
       </aside>
       {/* Right form column */}
       <main id="main" className="auth-main">
         <div className="auth-top">
-          <Link to="/" className="muted">← Back to home</Link>
+          <Link to="/" className="muted">{t('auth.backHome')}</Link>
           <PreferencesMenu />
         </div>
         <div className="auth-card"><Outlet /></div>

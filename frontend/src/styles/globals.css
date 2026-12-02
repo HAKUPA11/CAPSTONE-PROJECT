@@ -159,7 +159,7 @@ a { color: inherit; }
 .utility-call { color: inherit; font-weight: 700; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; }
 .nav-inner { display: flex; align-items: center; gap: 1.5rem; padding-top: .7rem; padding-bottom: .7rem; }
 .nav { display: flex; gap: .25rem; flex: 1; }
-.nav-link { padding: .45rem .8rem; border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; }
+.nav-link { padding: .45rem .8rem; border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .nav-link:hover, .nav-link.is-active { background: var(--primary-soft); color: var(--primary); }
 .nav-actions { display: flex; align-items: center; gap: .5rem; }
 .nav-toggle { display: none; }
@@ -396,10 +396,22 @@ a { color: inherit; }
 
 /* ============ Photos and wallpapers ============ */
 .hero-banner { position: relative; min-height: clamp(28rem, 62vh, 40rem); display: flex; align-items: center; background: var(--bg) url('../assets/images/hero-kiosk.jpg') right center / cover no-repeat; }
-.hero-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 36%, color-mix(in srgb, var(--bg) 20%, transparent) 62%, transparent 80%); }
-.hero-banner-inner { position: relative; padding-top: 3rem; padding-bottom: 3rem; }
-.hero-banner .hero-copy { max-width: 36rem; }
-@media (max-width: 860px) { .hero-banner::before { background: color-mix(in srgb, var(--bg) 88%, transparent); } }
+.hero-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 38%, color-mix(in srgb, var(--bg) 25%, transparent) 64%, transparent 82%); }
+.hero-banner-inner { position: relative; width: 100%; max-width: 84rem; display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 2.25rem); padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.hero-heart { flex: 0 0 clamp(14rem, 22vw, 19.5rem); display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.hero-heart-stage { position: relative; width: 100%; height: clamp(16rem, 26vw, 22rem); cursor: grab; }
+.hero-heart-stage:active { cursor: grabbing; }
+.hero-heart-stage canvas { display: block; width: 100%; height: 100%; }
+.hero-heart-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; color: var(--muted); font-size: .9rem; pointer-events: none; }
+.hero-heart-badge { font-size: .82rem; font-weight: 600; color: var(--muted); background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .75rem; backdrop-filter: blur(6px); }
+.hero-banner .hero-copy { max-width: 31rem; }
+@media (max-width: 860px) {
+  .hero-banner::before { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+  .hero-banner-inner { flex-direction: column; align-items: stretch; }
+  .hero-heart { flex: none; width: min(100%, 19rem); align-self: center; }
+  .hero-heart-stage { height: 15rem; }
+  .hero-banner .hero-copy { max-width: 100%; }
+}
 .demo-wide { grid-template-columns: 1fr 1fr; margin-top: 1.5rem; align-items: stretch; }
 .demo-wide .demo-doc { margin-left: 0; }
 @media (max-width: 860px) { .demo-wide { grid-template-columns: 1fr; } }

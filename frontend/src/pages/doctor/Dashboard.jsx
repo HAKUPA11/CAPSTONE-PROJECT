@@ -12,6 +12,7 @@ import PatientCard, { PriorityBadge } from '@/components/features/PatientCard'; 
 import RedFlagAlert from '@/components/features/RedFlagAlert'; // Top banner listing flagged patients
 import useAuth from '@/hooks/useAuth'; // Signed-in doctor's name
 import useQueue from '@/hooks/useQueue'; // Live queue hook (polls + listens to storage events)
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { computeStats } from '@/services/doctorService'; // Calculates waiting, red-flag, completed, avgWait
 import { ROUTES } from '@/utils/constants'; // Doctor patient detail route builder
 import { waitLabel } from '@/utils/helpers'; // Formats elapsed wait duration
@@ -19,10 +20,11 @@ import { waitLabel } from '@/utils/helpers'; // Formats elapsed wait duration
 export default function Dashboard() {
   const { user } = useAuth();
   const { queue, loading, error } = useQueue();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const open = (p) => navigate(ROUTES.doctor.patient(p.id)); // Navigate to patient details on click
 
-  if (loading) return <Loader label="Loading the queue…" />;
+  if (loading) return <Loader label={t('doctor.loadingQueue')} />;
   if (error) return <div className="alert alert-danger">{error}</div>;
 
   // Derive queue subsets and summary statistics
@@ -33,21 +35,23 @@ export default function Dashboard() {
 
   // Top 4 KPI summary cards
   const tiles = [
-    { icon: Users, label: 'Waiting', value: stats.waiting },
-    { icon: Siren, label: 'Red flags', value: stats.redFlags, tone: stats.redFlags ? 'danger' : '' },
-    { icon: Clock, label: 'Average wait', value: `${stats.avgWait} min` },
-    { icon: CheckCheck, label: 'Seen today', value: stats.completed },
+    { icon: Users, label: t('doctor.tileWaiting'), value: stats.waiting },
+    { icon: Siren, label: t('doctor.tileRedFlags'), value: stats.redFlags, tone: stats.redFlags ? 'danger' : '' },
+    { icon: Clock, label: t('doctor.tileAvgWait'), value: `${stats.avgWait} ${t('doctor.minUnit')}` },
+    { icon: CheckCheck, label: t('doctor.tileSeenToday'), value: stats.completed },
   ];
 
   return (
     <div className="stack-lg">
       <header>
-        <h1 className="h-xl">Good day, {user.name}</h1>
-        <p className="lead">Histories are ready before patients reach your room. This list updates by itself.</p>
+        <h1 className="h-xl">{t('doctor.goodDay', { name: user.name })}</h1>
+        <p className="lead">{t('doctor.queueLead')}</p>
       </header>
 
       {/* Alert banner when any waiting patient has red flags */}
-      {flagged.length > 0 && <RedFlagAlert flags={[`${flagged.length} patient${flagged.length > 1 ? 's' : ''} waiting with red flags: ${flagged.map((f) => f.name).join(', ')}`]} />}
+      {flagged.length > 0 && (
+        <RedFlagAlert flags={[t('doctor.flaggedBanner', { count: flagged.length, names: flagged.map((f) => f.name).join(', ') })]} />
+      )}
 
       {/* KPI tiles */}
       <div className="stat-grid">
@@ -63,24 +67,24 @@ export default function Dashboard() {
       {/* Urgent patient cards shown above the main queue */}
       {urgent.length > 0 && (
         <section aria-labelledby="urgent-h">
-          <h2 className="h-lg" id="urgent-h">See first</h2>
+          <h2 className="h-lg" id="urgent-h">{t('doctor.seeFirst')}</h2>
           <div className="pcard-grid">{urgent.map((p) => <PatientCard key={p.id} patient={p} onOpen={open} />)}</div>
         </section>
       )}
 
       {/* Full OPD queue sorted by status, urgency, and arrival time */}
-      <Card title="Queue" action={<span className="muted"><Activity size={14} aria-hidden="true" /> Live</span>}>
+      <Card title={t('doctor.queueTitle')} action={<span className="muted"><Activity size={14} aria-hidden="true" /> {t('doctor.live')}</span>}>
         <DataTable
           rows={queue}
           onRowClick={open}
-          empty="No patients yet. Patients appear here as soon as they send their summary."
+          empty={t('doctor.queueEmpty')}
           rowClassName={(r) => (r.status === 'completed' ? 'row-done' : r.redFlags?.length ? 'row-flag' : '')}
           columns={[
-            { key: 'token', header: 'Token', render: (r) => <strong>{r.token}</strong> },
-            { key: 'name', header: 'Patient', render: (r) => <>{r.name}<span className="muted block">{r.age} yrs · {r.gender}</span></> },
-            { key: 'complaint', header: 'Main complaint', render: (r) => r.summary?.chiefComplaint },
-            { key: 'priority', header: 'Priority', render: (r) => <PriorityBadge priority={r.priority} /> },
-            { key: 'wait', header: 'Waiting', render: (r) => (r.status === 'completed' ? 'Seen' : waitLabel(r.createdAt)) },
+            { key: 'token', header: t('doctor.colToken'), render: (r) => <strong>{r.token}</strong> },
+            { key: 'name', header: t('doctor.colPatient'), render: (r) => <>{r.name}<span className="muted block">{r.age} {t('common.years')} · {r.gender}</span></> },
+            { key: 'complaint', header: t('doctor.colComplaint'), render: (r) => r.summary?.chiefComplaint },
+            { key: 'priority', header: t('doctor.colPriority'), render: (r) => <PriorityBadge priority={r.priority} /> },
+            { key: 'wait', header: t('doctor.colWaiting'), render: (r) => (r.status === 'completed' ? t('doctor.seen') : waitLabel(r.createdAt)) },
           ]}
         />
       </Card>

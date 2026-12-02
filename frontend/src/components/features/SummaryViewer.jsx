@@ -5,9 +5,11 @@
  */
 import { AlertTriangle } from 'lucide-react'; // Warning icon for interactions and abnormal labs
 import RedFlagAlert from './RedFlagAlert'; // Triage red-flag banner
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { SUMMARY_SECTIONS } from '@/utils/constants'; // Ordered clinical section definitions
 
 export default function SummaryViewer({ summary, showFlags = true, compact = false }) {
+  const { t } = useLanguage();
   if (!summary) return null;
   return (
     <div className={`summary ${compact ? 'summary-compact' : ''}`}>
@@ -16,7 +18,7 @@ export default function SummaryViewer({ summary, showFlags = true, compact = fal
       {/* Standard clinical history sections */}
       {SUMMARY_SECTIONS.filter((s) => summary[s.key]).map((s) => (
         <section key={s.key} className="summary-section">
-          <h4 className="summary-label">{s.label}</h4>
+          <h4 className="summary-label">{t(`summary.sec.${s.key}`)}</h4>
           <p>{summary[s.key]}</p>
         </section>
       ))}
@@ -25,7 +27,7 @@ export default function SummaryViewer({ summary, showFlags = true, compact = fal
         <div className="alert alert-warn">
           <AlertTriangle size={20} aria-hidden="true" />
           <div>
-            <strong>Possible drug interactions</strong>
+            <strong>{t('doctor.drugInteractions')}</strong>
             <ul>{summary.interactions.map((i) => <li key={i}>{i}</li>)}</ul>
           </div>
         </div>
@@ -35,7 +37,7 @@ export default function SummaryViewer({ summary, showFlags = true, compact = fal
         <div className="alert alert-info">
           <AlertTriangle size={20} aria-hidden="true" />
           <div>
-            <strong>Out-of-range results</strong>
+            <strong>{t('doctor.abnormalLabs')}</strong>
             <ul>{summary.abnormalLabs.map((l) => <li key={l}>{l}</li>)}</ul>
           </div>
         </div>

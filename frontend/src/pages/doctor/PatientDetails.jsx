@@ -16,6 +16,7 @@ import SummaryViewer from '@/components/features/SummaryViewer';
 import Timeline from '@/components/features/Timeline';
 import useApi from '@/hooks/useApi'; // Async request state wrapper
 import useAuth from '@/hooks/useAuth'; // Signed-in doctor passed to startConsultation
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { getPatient, startConsultation } from '@/services/doctorService'; // Patient lookup + status transition
 import { sortByDate } from '@/services/documentService'; // Newest-first document sorting
 import { DOC_TYPES, ROUTES } from '@/utils/constants'; // Labels & routes
@@ -24,20 +25,23 @@ import { waitLabel } from '@/utils/helpers'; // Wait timer label
 export default function PatientDetails() {
   const { id } = useParams(); // Queue record ID from URL
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { data: p, loading, error, run } = useApi(getPatient);
   // Load patient record whenever the route `:id` changes
   useEffect(() => { run(id).catch(() => {}); }, [run, id]);
 
-  if (loading) return <Loader label="Opening patient…" />;
-  if (error) return <div className="stack"><div className="alert alert-danger">{error}</div><Link to={ROUTES.doctor.dashboard} className="link">Back to queue</Link></div>;
+  if (loading) return <Loader label={t('doctor.openingPatient')} />;
+  if (error) return <div className="stack"><div className="alert alert-danger">{error}</div><Link to={ROUTES.doctor.dashboard} className="link">{t('doctor.backToQueue')}</Link></div>;
   if (!p) return null;
+
+  const docTypeLabel = (type) => t(`doctor.docType.${type}`) || DOC_TYPES[type] || type;
 
   // Flatten all lab values across uploaded documents for the test-results table
   const labs = p.documents.flatMap((d) => d.labs.map((l) => ({ ...l, id: `${d.id}-${l.name}`, source: d.name })));
   // Sort documents newest first and shape them into Timeline items
   const timeline = sortByDate(p.documents).map((d) => ({
-    id: d.id, date: d.date, title: `${DOC_TYPES[d.type]}: ${d.name}`, subtitle: d.provider, tag: DOC_TYPES[d.type],
+    id: d.id, date: d.date, title: `${docTypeLabel(d.type)}: ${d.name}`, subtitle: d.provider, tag: docTypeLabel(d.type),
     tone: d.labs.some((l) => l.flag !== 'normal') ? 'warn' : 'info',
     details: [...d.diagnoses, ...d.medications.map((m) => `${m.name} ${m.dose}, ${m.freq}`), ...d.procedures],
   }));
@@ -50,38 +54,40 @@ export default function PatientDetails() {
 
   return (
     <div className="stack-lg">
-      <Link to={ROUTES.doctor.dashboard} className="back-link"><ArrowLeft size={16} aria-hidden="true" /> Queue</Link>
+      <Link to={ROUTES.doctor.dashboard} className="back-link"><ArrowLeft size={16} aria-hidden="true" /> {t('doctor.queueTitle')}</Link>
 
       {/* Patient header with demographics, token, priority, and consultation CTA */}
       <header className="patient-head">
         <div>
           <h1 className="h-xl">{p.name}</h1>
-          <p className="muted">{p.age} yrs · {p.gender} · {p.department} · ABHA {p.abha || 'not linked'}</p>
-          <div className="row"><PriorityBadge priority={p.priority} /><span className="muted">Token {p.token}</span>{p.status !== 'completed' && <span className="muted">Waiting {waitLabel(p.createdAt)}</span>}</div>
+          <p className="muted">{p.age} {t('common.years')} · {p.gender} · {p.department} · {t('doctor.abhaPrefix')} {p.abha || t('doctor.notLinked')}</p>
+          <div className="row"><PriorityBadge priority={p.priority} /><span className="muted">{t('doctor.colToken')} {p.token}</span>{p.status !== 'completed' && <span className="muted">{t('doctor.colWaiting')} {waitLabel(p.createdAt)}</span>}</div>
         </div>
-        <Button size="lg" icon={Stethoscope} onClick={begin}>{p.status === 'completed' ? 'View consultation' : p.status === 'in-consultation' ? 'Continue consultation' : 'Start consultation'}</Button>
+        <Button size="lg" icon={Stethoscope} onClick={begin}>
+          {p.status === 'completed' ? t('doctor.viewConsult') : p.status === 'in-consultation' ? t('doctor.continueConsult') : t('doctor.startConsult')}
+        </Button>
       </header>
 
       <RedFlagAlert flags={p.redFlags} />
 
       {/* Two-column clinical workspace: left = summary draft, right = labs + document timeline */}
       <div className="two-col">
-        <Card title="History summary (draft)"><SummaryViewer summary={{ ...p.summary, interactions: p.interactions, abnormalLabs: p.abnormalLabs }} showFlags={false} /></Card>
+        <Card title={t('doctor.historyDraft')}><SummaryViewer summary={{ ...p.summary, interactions: p.interactions, abnormalLabs: p.abnormalLabs }} showFlags={false} /></Card>
         <div className="stack-lg">
-          <Card title="Test results">
+          <Card title={t('doctor.testResults')}>
             <DataTable
               rows={labs}
-              empty="No test values found in the uploaded documents."
+              empty={t('doctor.noTests')}
               rowClassName={(r) => (r.flag !== 'normal' ? 'row-abnormal' : '')}
               columns={[
-                { key: 'name', header: 'Test' },
-                { key: 'value', header: 'Result', render: (r) => <strong>{r.value} {r.unit}</strong> },
-                { key: 'range', header: 'Reference', render: (r) => `${r.low}–${r.high}` },
-                { key: 'flag', header: 'Status', render: (r) => <span className={`badge badge-${r.flag === 'normal' ? 'ok' : 'danger'}`}>{r.flag}</span> },
+                { key: 'name', header: t('doctor.colTest') },
+                { key: 'value', header: t('doctor.colResult'), render: (r) => <strong>{r.value} {r.unit}</strong> },
+                { key: 'range', header: t('doctor.colRef'), render: (r) => `${r.low}–${r.high}` },
+                { key: 'flag', header: t('admin.colStatus'), render: (r) => <span className={`badge badge-${r.flag === 'normal' ? 'ok' : 'danger'}`}>{r.flag}</span> },
               ]}
             />
           </Card>
-          <Card title="Documents in date order"><Timeline items={timeline} empty="The patient did not upload any documents." /></Card>
+          <Card title={t('doctor.docsChrono')}><Timeline items={timeline} empty={t('doctor.noDocs')} /></Card>
         </div>
       </div>
     </div>

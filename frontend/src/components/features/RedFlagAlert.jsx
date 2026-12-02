@@ -3,7 +3,7 @@
  * Renders calm guidance for patients or specific triage warning bullets for doctors.
  */
 import { Siren } from 'lucide-react'; // Emergency siren icon
-import { useLanguage } from '@/context/LanguageContext'; // Patient translations
+import { useLanguage } from '@/context/LanguageContext'; // Translations
 import { EMERGENCY_NUMBER } from '@/utils/constants'; // Emergency helpline (112)
 
 /** variant="patient": calm instruction. variant="doctor": list of flags for triage. */
@@ -21,9 +21,9 @@ export default function RedFlagAlert({ flags = [], variant = 'doctor' }) {
           </>
         ) : (
           <>
-            <strong>Red flag{flags.length > 1 ? 's' : ''}: prioritise this patient</strong>
+            <strong>{t('doctor.redFlagTitle')}</strong>
             <ul>{flags.map((f) => <li key={f}>{f}</li>)}</ul>
-            <p className="redflag-note">Flagged by pattern rules on the patient's answers. Please confirm clinically. Emergency number {EMERGENCY_NUMBER}.</p>
+            <p className="redflag-note">{t('doctor.redFlagNote', { num: EMERGENCY_NUMBER })}</p>
           </>
         )}
       </div>

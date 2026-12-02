@@ -10,6 +10,7 @@ import Button from '@/components/common/Button'; // Submit and demo fill buttons
 import Input from '@/components/ui/Input'; // Form input primitive
 import { useToast } from '@/components/ui/Toast'; // Welcome toast feedback
 import useAuth from '@/hooks/useAuth'; // Auth context `login` action & `consent` state
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { homeFor } from '@/context/AuthContext'; // Resolves landing route per user role
 import { ROLES, ROUTES } from '@/utils/constants'; // Role & route enums
 import { validateLogin } from '@/utils/validation'; // Role-aware client-side field checks
@@ -23,6 +24,7 @@ const DEMO = {
 
 export default function Login({ fixedRole }) {
   const { login, consent } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -53,7 +55,7 @@ export default function Login({ fixedRole }) {
     setLoading(true);
     try {
       const user = await login({ ...values, role: activeRole });
-      toast.success(`Welcome, ${user.name}.`);
+      toast.success(t('auth.welcome', { name: user.name }));
       // Return to originally requested route if role matches, otherwise go to role home
       navigate(location.state?.from && user.role === activeRole ? location.state.from : homeFor(user, consent), { replace: true });
     } catch (err) {
@@ -66,15 +68,15 @@ export default function Login({ fixedRole }) {
   return (
     <form onSubmit={submit} noValidate className="stack">
       <div>
-        <h1 className="h-xl">{fixedRole ? 'Administrator sign in' : 'Log in'}</h1>
-        <p className="muted">{fixedRole ? 'Only hospital administrators can create doctor accounts.' : 'Choose who you are, then sign in.'}</p>
+        <h1 className="h-xl">{fixedRole ? t('auth.adminLoginTitle') : t('auth.loginTitle')}</h1>
+        <p className="muted">{fixedRole ? t('auth.adminLoginSub') : t('auth.loginSub')}</p>
       </div>
 
       {/* Patient / Doctor role switcher (hidden on /admin/login) */}
       {!fixedRole && <div className="seg seg-wide" role="tablist" aria-label="Account type">
         {[ROLES.PATIENT, ROLES.DOCTOR].map((r) => (
           <button key={r} type="button" role="tab" aria-selected={activeRole === r} className={`seg-btn ${activeRole === r ? 'is-on' : ''}`} onClick={() => switchRole(r)}>
-            {r === ROLES.PATIENT ? 'Patient' : 'Doctor'}
+            {r === ROLES.PATIENT ? t('auth.patient') : t('auth.doctor')}
           </button>
         ))}
       </div>}
@@ -83,30 +85,30 @@ export default function Login({ fixedRole }) {
 
       {/* Identifier field: work email for doctor/admin, phone or ABHA ID for patient */}
       <Input
-        label={activeRole !== ROLES.PATIENT ? 'Work email' : 'Mobile number or ABHA ID'}
+        label={activeRole !== ROLES.PATIENT ? t('auth.workEmail') : t('auth.phoneOrAbha')}
         icon={UserRound} autoComplete="username" inputMode={activeRole !== ROLES.PATIENT ? 'email' : 'numeric'}
         value={values.identifier} onChange={set('identifier')} error={errors.identifier}
       />
       {/* Password field with show/hide eye toggle */}
       <Input
-        label="Password" icon={Lock} type={show ? 'text' : 'password'} autoComplete="current-password"
+        label={t('auth.password')} icon={Lock} type={show ? 'text' : 'password'} autoComplete="current-password"
         value={values.password} onChange={set('password')} error={errors.password}
         trailing={<button type="button" className="icon-btn" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>}
       />
       <div className="row row-between">
-        <Link to={ROUTES.forgot} className="link">Forgot password?</Link>
+        <Link to={ROUTES.forgot} className="link">{t('auth.forgotPw')}</Link>
       </div>
-      <Button type="submit" size="lg" block loading={loading}>Log in</Button>
+      <Button type="submit" size="lg" block loading={loading}>{t('nav.login')}</Button>
 
       {/* One-click demo credentials helper */}
       <div className="demo-box">
-        <p><strong>Demo account</strong></p>
+        <p><strong>{t('auth.demoAccount')}</strong></p>
         <p className="muted">{DEMO[activeRole].label}</p>
-        <Button variant="outline" size="sm" onClick={() => setValues({ identifier: DEMO[activeRole].identifier, password: DEMO[activeRole].password })}>Fill demo details</Button>
+        <Button variant="outline" size="sm" onClick={() => setValues({ identifier: DEMO[activeRole].identifier, password: DEMO[activeRole].password })}>{t('auth.fillDemo')}</Button>
       </div>
 
-      {!fixedRole && <p className="center muted">Doctor accounts are created by the hospital administrator. <Link to={ROUTES.admin.login} className="link">Admin sign in</Link></p>}
-      {activeRole === ROLES.PATIENT && <p className="center muted">New here? <Link to={ROUTES.register} className="link">Register as a patient</Link></p>}
+      {!fixedRole && <p className="center muted">{t('auth.adminCreatedNote')} <Link to={ROUTES.admin.login} className="link">{t('auth.adminLoginTitle')}</Link></p>}
+      {activeRole === ROLES.PATIENT && <p className="center muted">{t('auth.newHere')} <Link to={ROUTES.register} className="link">{t('footer.registerPatient')}</Link></p>}
     </form>
   );
 }

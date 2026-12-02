@@ -8,16 +8,18 @@ import { LayoutDashboard, Users } from 'lucide-react'; // Sidebar icons
 import Navbar from '@/components/common/Navbar'; // App topbar
 import Sidebar from '@/components/common/Sidebar'; // Responsive left navigation drawer
 import useAuth from '@/hooks/useAuth'; // Signed-in doctor metadata for sidebar footer
+import { useLanguage } from '@/context/LanguageContext'; // UI translations
 import { ROUTES } from '@/utils/constants'; // Canonical doctor routes
 
 export default function DoctorLayout() {
   const [open, setOpen] = useState(false); // Mobile sidebar open/closed flag
   const { user } = useAuth(); // Current signed-in doctor profile
+  const { t } = useLanguage();
   const d = ROUTES.doctor;
   // Doctor navigation links
   const items = [
-    { to: d.dashboard, icon: LayoutDashboard, label: 'Queue overview' },
-    { to: d.patients, icon: Users, label: 'All patients' },
+    { to: d.dashboard, icon: LayoutDashboard, label: t('doctor.navQueue') },
+    { to: d.patients, icon: Users, label: t('doctor.navPatients') },
   ];
   return (
     <div className="app-shell">
@@ -33,7 +35,7 @@ export default function DoctorLayout() {
             <div className="doctor-card">
               <strong>{user?.name}</strong>
               <span>{user?.department}</span>
-              <span>Reg. {user?.registrationNo}</span>
+              <span>{t('doctor.regPrefix')} {user?.registrationNo}</span>
             </div>
           }
         />

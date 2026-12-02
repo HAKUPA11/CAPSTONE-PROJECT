@@ -34,7 +34,7 @@ export function LanguageProvider({ children }) {
       languages: LANGUAGES, // Full list of available languages for pickers
       current: LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0], // Active language metadata object
       speechLang: (LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0]).speech, // Web Speech BCP-47 tag (e.g. 'hi-IN')
-      t: (key) => translate(lang, key), // Look up UI string by translation key
+      t: (key, vars) => translate(lang, key, vars), // Look up UI string by translation key
       localize: (obj) => localize(obj, lang), // Pick matching language field from { en, hi, pa } objects
     }),
     [lang, setLang]
