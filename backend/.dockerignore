@@ -1,0 +1,18 @@
+# Dependencies
+node_modules
+
+# Secrets & local environment files (CRITICAL: prevents leaking MONGO_URI / JWT_SECRET)
+.env
+.env.*
+!.env.example
+
+# Version control & editor configs
+.git
+.gitignore
+.vscode
+.idea
+
+# Docker & logs
+Dockerfile
+.dockerignore
+npm-debug.log*
